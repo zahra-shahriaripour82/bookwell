@@ -140,10 +140,22 @@ export const bookingsTable = pgTable(
 export const sessionsTable = pgTable('sessions', {
   id: uuid('id').primaryKey().defaultRandom(),
   token_hash: varchar('token_hash').notNull().unique(),
-  user_id: uuid('user_id').notNull().references(() => usersTable.id),
-  created_at: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  last_used_at: timestamp('last_used_at', { withTimezone: true }).notNull().defaultNow(),
+  user_id: uuid('user_id')
+    .notNull()
+    .references(() => usersTable.id),
+  created_at: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  last_used_at: timestamp('last_used_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
   expires_at: timestamp('expires_at', { withTimezone: true }).notNull(),
   remember_me: boolean('remember_me').notNull(),
   user_agent: varchar('user_agent'),
+});
+
+export const loginAttemptsTable = pgTable('login_attempts', {
+  email: varchar('email').primaryKey(),
+  failed_count: integer('failed_count').notNull().default(0),
+  locked_until: timestamp('locked_until', { withTimezone: true }),
 });
