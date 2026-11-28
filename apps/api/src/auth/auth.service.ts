@@ -3,9 +3,12 @@ import {
   gymsTable,
   membershipsTable,
   sessionsTable,
+  loginAttemptsTable,
 } from '../db/schema.js';
 import {
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -14,7 +17,7 @@ import { hash, verify } from '@node-rs/argon2';
 import { db } from '../index.js';
 import { LoginDto } from './dto/login.dto.js';
 
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 import { hashToken, newToken } from './token.js';
 
 @Injectable()
@@ -60,6 +63,19 @@ export class AuthService {
 
   async login(dto: LoginDto, userAgent: string | undefined) {
     const email = dto.email.toLowerCase().trim();
+
+    // 1. Is this email waiting?
+    const [attempt] = await db
+      .select()
+      .from(loginAttemptsTable)
+      .where(eq(loginAttemptsTable.email, email));
+
+    if (attempt?.locked_until && attempt.locked_until > new Date()) {
+      throw new HttpException(
+        'Too many attempts. Please wait 10 minutes, or reset your password.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     const DUMMY_HASH = await hash('not-a-real-password');
     const [user] = await db
       .select()
@@ -68,14 +84,34 @@ export class AuthService {
       .limit(1);
 
     const ok = await verify(user?.password_hash ?? DUMMY_HASH, dto.password);
-    if (!user || !ok)
-      throw new UnauthorizedException('Email or password is wrong');
+    if (!user || !ok) {
+      // 3. Wrong password, or no account → count + 1
+      const [row] = await db
+        .insert(loginAttemptsTable)
+        .values({ email, failed_count: 1 })
+        .onConflictDoUpdate({
+          target: loginAttemptsTable.email,
+          set: { failed_count: sql`${loginAttemptsTable.failed_count} + 1` },
+        })
+        .returning();
 
-    // user is found and the password is right → make the token and the session
+      if (row.failed_count >= 5) {
+        await db
+          .update(loginAttemptsTable)
+          .set({
+            failed_count: 0,
+            locked_until: new Date(Date.now() + 10 * 60 * 1000),
+          })
+          .where(eq(loginAttemptsTable.email, email));
+      }
 
-    if (!ok) {
       throw new UnauthorizedException('Email or password is wrong');
     }
+
+    // 4. Correct password → forget the wrong tries
+    await db
+      .delete(loginAttemptsTable)
+      .where(eq(loginAttemptsTable.email, email));
 
     const token = newToken();
 

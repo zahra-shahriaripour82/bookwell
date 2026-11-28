@@ -15,6 +15,13 @@
       "when": 1794063161511,
       "tag": "0001_previous_molecule_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795880780832,
+      "tag": "0002_breezy_khan",
+      "breakpoints": true
     }
   ]
 }
