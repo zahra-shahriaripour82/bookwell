@@ -135,7 +135,7 @@ describe('Auth Login (e2e)', () => {
     const unknownEmailResponse = await request(app.getHttpServer())
       .post('/auth/login')
       .send({
-        email: 'unknown@example.com',
+        email: `unknown+${Date.now()}@example.com`,
         password,
         rememberMe: false,
       })

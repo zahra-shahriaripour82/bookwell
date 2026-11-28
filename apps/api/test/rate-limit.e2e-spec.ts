@@ -82,4 +82,28 @@ describe('Login rate limiting (e2e)', () => {
     const res = await login(email, password).expect(429);
     expect(res.body.error.code).toBe('TOO_MANY_REQUESTS');
   });
+
+  it('the lock lasts 10 minutes, then the right password works again', async () => {
+    const email = newEmail();
+    await register(email);
+    await wrongTimes(email, 5);
+
+    // 1. the lock is about 10 minutes long
+    const [row] = await db
+      .select()
+      .from(loginAttemptsTable)
+      .where(eq(loginAttemptsTable.email, email));
+    const minutes = (row.locked_until!.getTime() - Date.now()) / 60000;
+    expect(minutes).toBeGreaterThan(9.9);
+    expect(minutes).toBeLessThanOrEqual(10);
+
+    // 2. the Day 5 time trick: pretend the 10 minutes are over (lock ended 1 second ago)
+    await db
+      .update(loginAttemptsTable)
+      .set({ locked_until: new Date(Date.now() - 1000) })
+      .where(eq(loginAttemptsTable.email, email));
+
+    // 3. now the right password works again
+    await login(email, password).expect(200);
+  });
 });
