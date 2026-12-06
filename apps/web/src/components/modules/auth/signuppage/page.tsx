@@ -46,6 +46,7 @@ export default function SignupForm() {
       if (res.ok) {
         // Decision A: register doesn't log in, so the owner logs in on the login page
         router.push("/login");
+
         return;
       }
 

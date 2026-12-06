@@ -21,3 +21,5 @@
 ## How to run locally
 
 TODO (Day 3): install, start the database, run the API and the web app, run the tests.
+
+After changing API_URL in apps/web's env file, restart pnpm dev:web

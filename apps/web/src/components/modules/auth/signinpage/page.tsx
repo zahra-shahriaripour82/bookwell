@@ -37,6 +37,7 @@ export default function LoginForm() {
       });
 
       if (res.ok) {
+        // window.location.assign("/");
         router.push("/");
         return;
       }
