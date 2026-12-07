@@ -1,0 +1,41 @@
+"use client";
+
+import { useState } from "react";
+
+export default function LogoutButton() {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function logout() {
+    setBusy(true);
+    setMessage("");
+
+    try {
+      const res = await fetch("/api/auth/logout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+
+      if (res.ok || res.status === 401) {
+        window.location.assign("/login");
+
+        return;
+      }
+    } catch {
+      setMessage("please check your internet and try again");
+    }
+
+    setMessage("Couldn't log out. Please try again.");
+    setBusy(false);
+  }
+
+  return (
+    <div>
+      <button type="button" onClick={logout} disabled={busy}>
+        {busy ? "Logging out…" : "Log out"}
+      </button>
+      {message && <p role="alert">{message}</p>}
+    </div>
+  );
+}
