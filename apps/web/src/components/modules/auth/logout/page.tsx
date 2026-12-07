@@ -23,7 +23,9 @@ export default function LogoutButton() {
         return;
       }
     } catch {
-      setMessage("please check your internet and try again");
+      setMessage("Please check your internet and try again.");
+      setBusy(false);
+      return;
     }
 
     setMessage("Couldn't log out. Please try again.");
