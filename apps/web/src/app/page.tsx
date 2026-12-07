@@ -1,3 +1,4 @@
+import LogoutButton from "@/components/modules/auth/logout/page";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -20,5 +21,10 @@ export default async function Home() {
   if (!res.ok) throw new Error("/auth/me answered " + res.status);
 
   const user: { name: string } = await res.json();
-  return <p>Welcome, {user.name}</p>;
+  return (
+    <main>
+      <p>Welcome, {user.name}</p>;
+      <LogoutButton />
+    </main>
+  );
 }
