@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { FROM_OUR_SITE } from './helpers.js';
 import { eq } from 'drizzle-orm';
 
 import { AppModule } from '../src/app.module.js';
@@ -17,6 +18,7 @@ describe('Login rate limiting (e2e)', () => {
   const register = (email: string) =>
     request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password,
@@ -29,6 +31,7 @@ describe('Login rate limiting (e2e)', () => {
   const login = (email: string, pw: string) =>
     request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({ email, password: pw, rememberMe: false });
 
   const wrongTimes = async (email: string, n: number) => {

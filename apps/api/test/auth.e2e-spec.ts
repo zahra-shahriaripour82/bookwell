@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { FROM_OUR_SITE } from './helpers.js';
 import { eq } from 'drizzle-orm';
 import { AppModule } from './../src/app.module.js';
 import { db } from './../src/index.js';
@@ -29,6 +30,7 @@ describe('POST /auth/register (e2e)', () => {
 
     const res = await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password: 'longpassword1',
@@ -56,10 +58,12 @@ describe('POST /auth/register (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send(body)
       .expect(201);
     const res = await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send(body)
       .expect(409);
 
@@ -72,6 +76,7 @@ describe('POST /auth/register (e2e)', () => {
     // First request: lowercase email
     await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password: 'longpassword1',
@@ -84,6 +89,7 @@ describe('POST /auth/register (e2e)', () => {
     // Second request: uppercase email
     const res = await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send({
         email: email.toUpperCase(),
         password: 'longpassword1',
@@ -99,6 +105,7 @@ describe('POST /auth/register (e2e)', () => {
   it('invalid email → 400 BAD_REQUEST', async () => {
     const res = await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send({ email: 'none', password: 'longpassword1', name: 'Sara' })
       .expect(400);
 
@@ -108,6 +115,7 @@ describe('POST /auth/register (e2e)', () => {
   it('password of 7 characters → 400', async () => {
     const res = await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send({
         email: newEmail(),
         password: '1234567',
@@ -123,6 +131,7 @@ describe('POST /auth/register (e2e)', () => {
   it('extra field like role → 400', async () => {
     const res = await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send({
         email: newEmail(),
         password: 'longpassword1',
@@ -142,6 +151,7 @@ describe('POST /auth/register (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password,

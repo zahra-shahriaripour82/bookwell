@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { FROM_OUR_SITE } from './helpers.js';
 import type { Response as SupertestResponse } from 'supertest';
 import { eq } from 'drizzle-orm';
 
@@ -52,6 +53,7 @@ describe('Auth Login (e2e)', () => {
 
     const registerResponse = await request(app.getHttpServer())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send(validBody())
       .expect(201);
 
@@ -78,6 +80,7 @@ describe('Auth Login (e2e)', () => {
   it('should login successfully and return user without token', async () => {
     const res = await request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password,
@@ -93,6 +96,7 @@ describe('Auth Login (e2e)', () => {
   it('should return a secure HttpOnly cookie', async () => {
     const res = await request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password,
@@ -114,6 +118,7 @@ describe('Auth Login (e2e)', () => {
   it('should reject wrong password', async () => {
     await request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password: 'WrongPassword123',
@@ -125,6 +130,7 @@ describe('Auth Login (e2e)', () => {
   it('should reject unknown email with the same error message', async () => {
     const wrongPasswordResponse = await request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password: 'WrongPassword123',
@@ -134,6 +140,7 @@ describe('Auth Login (e2e)', () => {
 
     const unknownEmailResponse = await request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({
         email: `unknown+${Date.now()}@example.com`,
         password,
@@ -149,6 +156,7 @@ describe('Auth Login (e2e)', () => {
   it('should return current user when valid cookie is provided', async () => {
     const loginResponse = await request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password,
@@ -181,6 +189,7 @@ describe('Auth Login (e2e)', () => {
   it('should store hashed token instead of raw token in database', async () => {
     const loginResponse = await request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password,
@@ -210,6 +219,7 @@ describe('Auth Login (e2e)', () => {
   it('should create a new session for every successful login', async () => {
     const firstLogin = await request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password,
@@ -219,6 +229,7 @@ describe('Auth Login (e2e)', () => {
 
     const secondLogin = await request(app.getHttpServer())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password,
