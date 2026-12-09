@@ -21,7 +21,6 @@ export default function LogoutButton() {
         // Full page load, not router.push: with router.push, Back shows the
         // old "Welcome" page from memory after logout (threat model row 1)
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-
         window.location.assign("/login");
 
         return;
