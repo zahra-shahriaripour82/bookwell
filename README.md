@@ -4,10 +4,10 @@ CoachSlot lets clients of small gyms book 1-to-1 sessions with a coach online, w
 
 ## Live
 
-| Part    | URL |
-|---------|-----|
-| Website | https://coachslot-web.onrender.com |
-| API     | https://bookwell-d8bi.onrender.com/ |
+| Part    | URL                                       |
+| ------- | ----------------------------------------- |
+| Website | https://coachslot-web.onrender.com        |
+| API     | https://bookwell-d8bi.onrender.com/       |
 | Health  | https://bookwell-d8bi.onrender.com/health |
 
 > Free hosting sleeps when unused. The first visit can take about a minute.
@@ -44,6 +44,7 @@ Requirements: Node 24, pnpm 12, Docker.
 4. Create the tables: `pnpm --filter api exec drizzle-kit migrate`
 5. Start the API: `pnpm --filter api start:dev`
 6. Check it works: open `http://localhost:3001/health` and expect `{"api":"ok","database":"ok"}`
+7. Calling the API with curl: every POST needs `-H 'Origin: http://localhost:3000' -H 'Content-Type: application/json'`, otherwise you get 403 or 415 (CSRF protection, [ADR-004](docs/adr/004-csrf.md))
 
 To start the website: `pnpm --filter web dev`, then open `http://localhost:3000`.
 
@@ -72,12 +73,14 @@ Every pull request runs CI on GitHub Actions. When a PR is merged into `main`, C
 ## Progress
 
 ### Week 1
+
 - Requirements
 - ERD
 - ADRs
 - Raw SQL schema
 
 ### Week 2 (CS-1 walking skeleton)
+
 - Monorepo with NestJS API and Next.js website
 - API connected to Postgres with Drizzle, and the Week 1 tables created by a migration
 - `/health` endpoint that checks the database

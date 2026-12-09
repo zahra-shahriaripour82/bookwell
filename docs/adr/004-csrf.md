@@ -1,6 +1,6 @@
 # ADR-004: CSRF protection
 
-Status: Accepted (not built yet) · Date: 2026-11-17
+Status: Accepted · Date: 2026-11-17 · Built: 2026-12-09
 
 ## Context
 
@@ -51,4 +51,10 @@ GET endpoints must never change state.
 
 ## Implementation
 
-Not built yet. Planned together with rate limiting on Week 3 Day 7 (issue #\_\_).
+Built on 2026-12-09.
+
+- `apps/api/src/common/csrf.guard.ts`: one global guard, registered as `APP_GUARD` in `AppModule`, so every route is protected, also new ones. GET, HEAD and OPTIONS are not checked.
+- The guard checks `Content-Type` first (415), then `Origin` (403). When `Origin` is missing, it uses the origin part of `Referer`. An invalid `Referer` also gets 403, not 500.
+- `ALLOWED_ORIGINS` is a comma-separated list. If it is not set, only `http://localhost:3000` is allowed, so a production server without it blocks every POST (it fails safe). On Render it is `https://coachslot-web.onrender.com`.
+- Browser requests reach the API through the Next.js `/api` rewrite, which passes `Origin` and `Referer` on unchanged.
+- Tests: `apps/api/test/csrf.e2e-spec.ts` (12 tests). The other e2e tests send the headers in `FROM_OUR_SITE` from `apps/api/test/helpers.ts`.
