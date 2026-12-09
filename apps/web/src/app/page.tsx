@@ -23,7 +23,7 @@ export default async function Home() {
   const user: { name: string } = await res.json();
   return (
     <main>
-      <p>Welcome, {user.name}</p>;
+      <p>Welcome, {user.name}</p>
       <LogoutButton />
     </main>
   );
