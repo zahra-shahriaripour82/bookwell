@@ -1,10 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function LogoutButton() {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -20,7 +18,10 @@ export default function LogoutButton() {
       });
 
       if (res.ok || res.status === 401) {
-        router.push("/login");
+        // Full page load, not router.push: with router.push, Back shows the
+        // old "Welcome" page from memory after logout (threat model row 1)
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/login");
 
         return;
       }
