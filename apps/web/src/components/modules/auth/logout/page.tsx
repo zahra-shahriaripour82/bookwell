@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function LogoutButton() {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -18,7 +20,7 @@ export default function LogoutButton() {
       });
 
       if (res.ok || res.status === 401) {
-        window.location.assign("/login");
+        router.push("/login");
 
         return;
       }

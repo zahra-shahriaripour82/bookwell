@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { FROM_OUR_SITE } from './helpers.js';
 import { eq } from 'drizzle-orm';
 
 import { AppModule } from '../src/app.module.js';
@@ -24,6 +25,7 @@ describe('Logout, log out everywhere, my devices, idle expiry (e2e)', () => {
     const email = newEmail();
     await request(server())
       .post('/auth/register')
+      .set(FROM_OUR_SITE)
       .send({
         email,
         password,
@@ -43,6 +45,7 @@ describe('Logout, log out everywhere, my devices, idle expiry (e2e)', () => {
   ) => {
     const res = await request(server())
       .post('/auth/login')
+      .set(FROM_OUR_SITE)
       .set('User-Agent', device)
       .send({ email, password, rememberMe })
       .expect(200);
@@ -87,6 +90,7 @@ describe('Logout, log out everywhere, my devices, idle expiry (e2e)', () => {
 
     const res = await request(server())
       .post('/auth/logout')
+      .set(FROM_OUR_SITE)
       .set('Cookie', cookie)
       .expect(204);
 
@@ -100,13 +104,14 @@ describe('Logout, log out everywhere, my devices, idle expiry (e2e)', () => {
   });
 
   it('logout without a cookie → 401', async () => {
-    await request(server()).post('/auth/logout').expect(401);
+    await request(server()).post('/auth/logout').set(FROM_OUR_SITE).expect(401);
   });
 
   it('logout removes the session row from the database', async () => {
     const cookie = await login(await registerUser());
     await request(server())
       .post('/auth/logout')
+      .set(FROM_OUR_SITE)
       .set('Cookie', cookie)
       .expect(204);
 
@@ -126,6 +131,7 @@ describe('Logout, log out everywhere, my devices, idle expiry (e2e)', () => {
 
     await request(server())
       .post('/auth/logout-all')
+      .set(FROM_OUR_SITE)
       .set('Cookie', phone)
       .expect(204);
 
@@ -141,6 +147,7 @@ describe('Logout, log out everywhere, my devices, idle expiry (e2e)', () => {
 
     await request(server())
       .post('/auth/logout-all')
+      .set(FROM_OUR_SITE)
       .set('Cookie', sara)
       .expect(204);
 
@@ -149,7 +156,10 @@ describe('Logout, log out everywhere, my devices, idle expiry (e2e)', () => {
   });
 
   it('logout-all without a cookie → 401', async () => {
-    await request(server()).post('/auth/logout-all').expect(401);
+    await request(server())
+      .post('/auth/logout-all')
+      .set(FROM_OUR_SITE)
+      .expect(401);
   });
 
   // ---------- A5: my devices ----------
